@@ -249,8 +249,8 @@ gdmldir	product_dir	gdml
 ####################################
 product		version		qual	flags		<table_format=2>
 artg4tk		v13_00_02	-
-larevt		v11_00_00	-
-nug4		v1_20_00	-
+larevt		v11_00_01	-
+nug4		v1_20_01	-
 nurandom	v1_12_00	-
 cetmodules	v3_27_04	-	only_for_build
 end_product_list
