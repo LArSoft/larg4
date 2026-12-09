@@ -117,6 +117,30 @@ larg4::LArG4DetectorService::LArG4DetectorService(fhicl::ParameterSet const& p)
     ss << "Volume: " << volumeNames_[i] << ": stepLimit: " << stepLimits_[i] << "\n";
   } //--loop over inputVolumes
   mf::LogInfo("LArG4DetectorService") << ss.str();
+
+  //-- optional box filter for SimEnergyDeposit sensitive detectors, in cm
+  if (p.has_key("simEnergyDepositFilter")) {
+    fhicl::ParameterSet const filter_ps = p.get<fhicl::ParameterSet>("simEnergyDepositFilter");
+    auto const lo = filter_ps.get<std::vector<double>>("lowerLeftCorner");
+    auto const hi = filter_ps.get<std::vector<double>>("upperRightCorner");
+    if (lo.size() != 3 || hi.size() != 3)
+      throw cet::exception("LArG4Detector")
+        << "Configuration error: simEnergyDepositFilter: lowerLeftCorner and "
+        << "upperRightCorner must each be [x,y,z]!\n";
+    for (size_t i = 0; i != 3; ++i)
+      if (!(lo[i] < hi[i]))
+        throw cet::exception("LArG4Detector")
+          << "Configuration error: simEnergyDepositFilter requires "
+          << "lowerLeftCorner[i] < upperRightCorner[i]!\n";
+    sedFilterBoxMin_ = G4ThreeVector(lo[0] * CLHEP::cm, lo[1] * CLHEP::cm, lo[2] * CLHEP::cm);
+    sedFilterBoxMax_ = G4ThreeVector(hi[0] * CLHEP::cm, hi[1] * CLHEP::cm, hi[2] * CLHEP::cm);
+    sedFilterBoxActive_ = true;
+    mf::LogInfo("LArG4DetectorService")
+      << "Filtering SimEnergyDeposits to a box (cm, Geant4 world coordinates): "
+      << "x: [" << lo[0] << ", " << hi[0] << "] "
+      << "y: [" << lo[1] << ", " << hi[1] << "] "
+      << "z: [" << lo[2] << ", " << hi[2] << "]";
+  } //--optional simEnergyDepositFilter
 } //--Ctor
 
 // Destructor
@@ -260,6 +284,9 @@ std::vector<G4LogicalVolume*> larg4::LArG4DetectorService::doBuildLVs()
           SimEnergyDepositSD* aSimEnergyDepositSD = new SimEnergyDepositSD(name);
           SDman->AddNewDetector(aSimEnergyDepositSD);
           volume->SetSensitiveDetector(aSimEnergyDepositSD);
+          if (sedFilterBoxActive_) {
+            aSimEnergyDepositSD->SetFilterBox(sedFilterBoxMin_, sedFilterBoxMax_);
+          }
           std::cout << "Attaching sensitive Detector: " << aux.value
                     << " to Volume:  " << volume->GetName() << "\n";
           detectors_.emplace_back(volume->GetName(), aux.value);
