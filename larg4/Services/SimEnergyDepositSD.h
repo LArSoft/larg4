@@ -29,14 +29,13 @@ namespace larg4 {
     // coordinates (internal units, mm). The filter is inactive unless
     // SetFilterBox() has been called -- see the LArG4DetectorService
     // "simEnergyDepositFilter" FHiCL block, which is the configuration hook.
-    void SetFilterBox(const G4ThreeVector& lowerLeftCorner,
-                      const G4ThreeVector& upperRightCorner);
+    void SetFilterBox(const G4ThreeVector& lowerLeftCorner, const G4ThreeVector& upperRightCorner);
 
   private:
     bool IsInFilterBox(const G4ThreeVector& position) const;
 
     sim::SimEnergyDepositCollection hitCollection;
-    bool fFilterBoxActive_ = false;   // set by SetFilterBox only
+    bool fFilterBoxActive_ = false; // set by SetFilterBox only
     G4ThreeVector fFilterBoxMin_;
     G4ThreeVector fFilterBoxMax_;
   };

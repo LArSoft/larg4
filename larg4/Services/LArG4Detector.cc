@@ -120,8 +120,7 @@ larg4::LArG4DetectorService::LArG4DetectorService(fhicl::ParameterSet const& p)
 
   //-- optional box filter for SimEnergyDeposit sensitive detectors, in cm
   if (p.has_key("simEnergyDepositFilter")) {
-    fhicl::ParameterSet const filter_ps =
-      p.get<fhicl::ParameterSet>("simEnergyDepositFilter");
+    fhicl::ParameterSet const filter_ps = p.get<fhicl::ParameterSet>("simEnergyDepositFilter");
     auto const lo = filter_ps.get<std::vector<double>>("lowerLeftCorner");
     auto const hi = filter_ps.get<std::vector<double>>("upperRightCorner");
     if (lo.size() != 3 || hi.size() != 3)
