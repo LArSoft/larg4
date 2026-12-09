@@ -38,6 +38,29 @@ namespace larg4 {
 
   SimEnergyDepositSD::~SimEnergyDepositSD() {}
 
+
+  //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+
+  void SimEnergyDepositSD::SetFilterBox(const G4ThreeVector& lowerLeftCorner,
+                                        const G4ThreeVector& upperRightCorner)
+  {
+    fFilterBoxActive_ = true;
+    fFilterBoxMin_ = lowerLeftCorner;
+    fFilterBoxMax_ = upperRightCorner;
+  }
+
+
+  //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
+
+
+  bool SimEnergyDepositSD::IsInFilterBox(const G4ThreeVector& position) const
+  {
+    return position.x() >= fFilterBoxMin_.x() && position.x() <= fFilterBoxMax_.x() &&
+           position.y() >= fFilterBoxMin_.y() && position.y() <= fFilterBoxMax_.y() &&
+           position.z() >= fFilterBoxMin_.z() && position.z() <= fFilterBoxMax_.z();
+  }
+
   //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
   void SimEnergyDepositSD::Initialize(G4HCofThisEvent* HCE)
@@ -51,6 +74,13 @@ namespace larg4 {
     G4double edep = aStep->GetTotalEnergyDeposit() / CLHEP::MeV;
 
     if (edep == 0.) return false;
+
+    // Keep only energy deposits which start inside the configured filter
+    // box: the pre-step point is the SimEnergyDeposit start point, so a step
+    // crossing the box boundary is kept or dropped as a whole.
+    if (fFilterBoxActive_ &&
+        !IsInFilterBox(aStep->GetPreStepPoint()->GetPosition()))
+      return false;
     //std::cout << "7777777777777777:   "<< aStep->GetTotalEnergyDeposit()/CLHEP::MeV << "   " << aStep->GetTotalEnergyDeposit() <<std::endl;
     const int electronsperMeV = 10000;
     int nrelec = (int)round(edep * electronsperMeV);
