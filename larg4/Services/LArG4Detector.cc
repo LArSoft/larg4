@@ -131,7 +131,8 @@ larg4::LArG4DetectorService::LArG4DetectorService(fhicl::ParameterSet const& p)
       if (!(lo[i] < hi[i]))
         throw cet::exception("LArG4Detector")
           << "Configuration error: simEnergyDepositFilter requires "
-          << "lowerLeftCorner[i] < upperRightCorner[i]!\n";
+          << "lowerLeftCorner[i] < upperRightCorner[i]!\n"
+          << "For element " << i << " - " << lo[i] << " > " << hi[i] << "\n";
     sedFilterBoxMin_ = G4ThreeVector(lo[0] * CLHEP::cm, lo[1] * CLHEP::cm, lo[2] * CLHEP::cm);
     sedFilterBoxMax_ = G4ThreeVector(hi[0] * CLHEP::cm, hi[1] * CLHEP::cm, hi[2] * CLHEP::cm);
     sedFilterBoxActive_ = true;
