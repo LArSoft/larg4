@@ -41,6 +41,7 @@ class G4HCofThisEvent;
 class G4LogicalVolume;
 class G4VPhysicalVolume;
 
+#include "Geant4/G4ThreeVector.hh"
 #include "Geant4/G4Types.hh"
 
 #include <map>
@@ -86,6 +87,14 @@ namespace larg4 {
       stepLimits_; // corresponding step limits to be set for each volume in the list of volumeNames, [mm]
     size_t inputVolumes_; // number of stepLimits to be set
     bool dumpMP_;         // enable/disable dump of material properties
+
+    // Optional box filter handed to every SimEnergyDeposit sensitive detector
+    // built from the GDML. Configured via the optional "simEnergyDepositFilter"
+    // FHiCL block ({lowerLeftCorner: [x,y,z], upperRightCorner: [x,y,z]}, cm),
+    // stored internally in Geant4 internal units (mm), world coordinates.
+    bool sedFilterBoxActive_ = false;
+    G4ThreeVector sedFilterBoxMin_;
+    G4ThreeVector sedFilterBoxMax_;
 
     std::vector<std::pair<std::string, std::string>> detectors_{};
     std::vector<std::pair<std::string, G4double>>
